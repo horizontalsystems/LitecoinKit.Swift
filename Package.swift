@@ -27,5 +27,12 @@ let package = Package(
                 .product(name: "HsToolKit", package: "HsToolKit.Swift"),
             ]
         ),
+        .testTarget(
+            name: "LitecoinKitTests",
+            dependencies: [
+                "LitecoinKit",
+                .product(name: "BitcoinCore", package: "BitcoinCore.Swift"),
+            ]
+        ),
     ]
 )

@@ -14,12 +14,13 @@ class ProofOfWorkValidator: IBlockValidator {
     private func serializeHeader(block: Block) -> Data {
         var data = Data()
 
-        data.append(Data(from: UInt32(block.version)))
+        // The header fields are 32-bit on the wire; `version` is stored as a signed value and is negative from 0x80000000 on
+        data.append(Data(from: UInt32(truncatingIfNeeded: block.version)))
         data += block.previousBlockHash
         data += block.merkleRoot
-        data.append(Data(from: UInt32(block.timestamp)))
-        data.append(Data(from: UInt32(block.bits)))
-        data.append(Data(from: UInt32(block.nonce)))
+        data.append(Data(from: UInt32(truncatingIfNeeded: block.timestamp)))
+        data.append(Data(from: UInt32(truncatingIfNeeded: block.bits)))
+        data.append(Data(from: UInt32(truncatingIfNeeded: block.nonce)))
 
         return data
     }
@@ -28,7 +29,8 @@ class ProofOfWorkValidator: IBlockValidator {
         let header = serializeHeader(block: block)
         let hash = hasher(header)
 
-        guard difficultyEncoder.compactFrom(hash: hash) < block.bits else {
+        // a failed scrypt (or a host hasher) can return fewer bytes than a hash; the size is checked before the difficulty
+        guard hash.count == 32, difficultyEncoder.compactFrom(hash: hash) < block.bits else {
             throw BitcoinCoreErrors.BlockValidation.invalidProofOfWork
         }
     }
